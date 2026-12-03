@@ -7,3 +7,4 @@ __pycache__/
 data/ecommerce.db
 data/datasets/
 eval/results/
+.streamlit/secrets.toml

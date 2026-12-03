@@ -117,6 +117,22 @@ uvicorn analyst.api:app --port 8000  # terminal 1: backend  (docs at /docs)
 streamlit run ui/app.py              # terminal 2: UI at http://localhost:8501
 ```
 
+## Deploy on Streamlit Community Cloud
+
+Streamlit Cloud runs one process, so the backend runs inside the UI process (`ui/embedded.py`, switched on by `EMBEDDED_BACKEND=1`).
+
+1. Push the repo to GitHub (`.env` is git-ignored).
+2. share.streamlit.io -> *Create app* -> pick the repo, branch `main`, main file `ui/app.py`.
+3. *Advanced settings*: Python 3.12, and in *Secrets* paste:
+   ```
+   GROQ_API_KEY = "gsk_..."
+   EMBEDDED_BACKEND = "1"
+   ```
+4. Deploy. The first load takes ~30-60 s: it generates the sample database and starts the backend.
+
+Notes: the disk is temporary (uploaded datasets disappear when the app restarts or sleeps); everyone who opens the
+public link shares your Groq quota, so keep the rate limits on.
+
 ## Demo questions
 
 - Top 5 product categories by revenue

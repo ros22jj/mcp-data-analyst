@@ -20,6 +20,30 @@ SAMPLE = "sample"
 st.set_page_config(page_title="AI Data Analyst", layout="wide")
 
 
+# Streamlit Community Cloud: secrets become env vars, and the backend runs inside this process.
+def _secret(name: str) -> str | None:
+    try:
+        return str(st.secrets[name])
+    except Exception:  # no secrets file (local run) or key missing
+        return None
+
+
+for _k in ("GROQ_API_KEY", "GROQ_MODEL", "EMBEDDED_BACKEND"):
+    if _secret(_k) and not os.getenv(_k):
+        os.environ[_k] = _secret(_k)  # type: ignore[assignment]
+
+if os.getenv("EMBEDDED_BACKEND") == "1":
+    @st.cache_resource(show_spinner="Starting the analyst backend (first load takes ~30 s)...")
+    def _boot() -> str | None:
+        from embedded import start_backend
+        return start_backend()
+
+    _err = _boot()
+    if _err:
+        st.error(_err)
+        st.stop()
+
+
 # ----------------------------------------------------------------------------- backend calls
 
 def _detail(r: httpx.Response) -> str:
